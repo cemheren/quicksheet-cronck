@@ -31,12 +31,13 @@ class Program
 
                 if (type == "init")
                 {
-                    var resp = new { type = "init_response", name = "cronck", version = "1.0.0" };
+                    var resp = new { type = "register", name = "cronck", version = "1.0.0", prefix = "cronck" };
                     Console.WriteLine(JsonSerializer.Serialize(resp, JsonOpts));
                     Console.Out.Flush();
                 }
                 else if (type == "activate")
                 {
+                    string id = root.TryGetProperty("id", out var idProp) ? idProp.GetString() ?? "" : "";
                     string value = "";
                     int r = 0, c = 0;
                     if (root.TryGetProperty("cells", out var cells))
@@ -60,7 +61,8 @@ class Program
 
                     var resp = new
                     {
-                        type = "activate_response",
+                        type = "write",
+                        id,
                         cells = new[] { new { r, c = c + 1, v = result } }
                     };
                     Console.WriteLine(JsonSerializer.Serialize(resp, JsonOpts));
