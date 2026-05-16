@@ -1,0 +1,7 @@
+{
+  "name": "cronck",
+  "description": "Cron expression parser — human-readable schedule descriptions",
+  "prefix": "cronck",
+  "entry": "dotnet run --project .",
+  "version": "1.0.0"
+}
