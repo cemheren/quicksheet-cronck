@@ -40,24 +40,31 @@ class Program
                     string id = root.TryGetProperty("id", out var idProp) ? idProp.GetString() ?? "" : "";
                     string value = "";
                     int r = 0, c = 0;
-                    if (root.TryGetProperty("cells", out var cells))
+
+                    // Read params array (QuickSheet sends the expression here, prefix-stripped)
+                    if (root.TryGetProperty("params", out var paramsArr) && paramsArr.ValueKind == JsonValueKind.Array)
                     {
-                        foreach (var cell in cells.EnumerateArray())
+                        var arr = paramsArr.EnumerateArray();
+                        if (arr.MoveNext()) value = arr.Current.GetString() ?? "";
+                    }
+
+                    // Read anchor for positioning
+                    if (root.TryGetProperty("anchor", out var anchor))
+                    {
+                        string a = anchor.GetString() ?? "";
+                        // Parse anchor like "A2" -> r=1, c=0
+                        int ci = 0;
+                        while (ci < a.Length && char.IsLetter(a[ci])) ci++;
+                        if (ci > 0 && ci < a.Length)
                         {
-                            if (cell.TryGetProperty("v", out var v))
-                                value = v.GetString() ?? "";
-                            if (cell.TryGetProperty("r", out var rv)) r = rv.GetInt32();
-                            if (cell.TryGetProperty("c", out var cv)) c = cv.GetInt32();
-                            break;
+                            string colPart = a[..ci].ToUpperInvariant();
+                            c = 0;
+                            foreach (char ch in colPart) c = c * 26 + (ch - 'A');
+                            if (int.TryParse(a[ci..], out int rowNum)) r = rowNum - 1;
                         }
                     }
 
-                    if (value.StartsWith("cronck ", StringComparison.OrdinalIgnoreCase))
-                        value = value[7..].Trim();
-                    else if (value.StartsWith("cronck:", StringComparison.OrdinalIgnoreCase))
-                        value = value[7..].Trim();
-
-                    string result = ParseCron(value);
+                    string result = ParseCron(value.Trim());
 
                     var resp = new
                     {
