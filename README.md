@@ -30,7 +30,7 @@ Type the `cronck:` prefix followed by a standard 5-field cron expression in any 
 ## Install
 
 ```
-ext: github:cemheren/quicksheet-cronck
+ext: github:Deskworks/quicksheet-cronck
 ```
 
 ## Requirements
